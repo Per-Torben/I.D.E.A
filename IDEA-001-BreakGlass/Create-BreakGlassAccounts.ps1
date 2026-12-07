@@ -858,12 +858,11 @@ function Invoke-LocalPasskeyRegistration {
 function Register-FIDO2KeyInEntraID {
     param (
         [string]$UPN,
-        [string]$DisplayName,
-        [DSInternals.Win32.WebAuthn.AttestationPublicKeyCredential]$FIDO2
+        [string]$DisplayName
     )
     try {
         Write-Log "Registering FIDO2 key '$DisplayName' in Entra ID for $UPN" -Level Info
-        DSInternals.Passkeys\Register-EntraPasskey -UserId $UPN -Passkey $FIDO2 -DisplayName $DisplayName -ErrorAction Stop
+        DSInternals.Passkeys\Register-EntraPasskey -UserId $UPN -DisplayName $DisplayName -ErrorAction Stop
         Write-Log "Successfully registered FIDO2 key '$DisplayName' in Entra ID for $UPN" -Level Success
     } catch {
         Write-Log "Failed to register the FIDO2 key '$DisplayName' in Entra ID for $UPN`: $_" -Level Error
@@ -901,12 +900,8 @@ function Register-FIDO2KeysForUsers {
                     Write-Log "WHATIF: Would register FIDO2 key '$displayName' for $upn" -Level Info
                 }
                 else {
-                    # Register the FIDO2 key
-                    $fido2Key = Invoke-LocalPasskeyRegistration -UPN $upn -DisplayName $displayName
-                    Start-Sleep 2
-                    
-                    # Register the FIDO2 key in Entra ID
-                    Register-FIDO2KeyInEntraID -UPN $upn -DisplayName $displayName -FIDO2 $fido2Key
+                    # Full flow: request challenge from Entra ID, create the key locally, submit attestation
+                    Register-FIDO2KeyInEntraID -UPN $upn -DisplayName $displayName
                     Start-Sleep 2
                     
                     # Verify the registration
@@ -1555,7 +1550,7 @@ try {
     
     # Connect with required scopes
     Write-Log "Connecting to Microsoft Graph..." -Level Info
-    Connect-MgGraph -Scopes "UserAuthenticationMethod.ReadWrite.All, Directory.AccessAsUser.All, Policy.ReadWrite.ConditionalAccess, RoleManagement.ReadWrite.Directory, User.ReadWrite.All"
+    Connect-MgGraph -Scopes "UserAuthenticationMethod.ReadWrite.All, UserAuthMethod-Passkey.ReadWrite.All, Directory.AccessAsUser.All, Policy.ReadWrite.ConditionalAccess, RoleManagement.ReadWrite.Directory, User.ReadWrite.All"
     Write-Log "Successfully connected to Microsoft Graph" -Level Success
 }
 catch {
