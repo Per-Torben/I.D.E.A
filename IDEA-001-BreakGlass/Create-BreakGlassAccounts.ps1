@@ -845,8 +845,8 @@ function Invoke-LocalPasskeyRegistration {
     )
     try {
         Write-Log "Generating FIDO2 options for $UPN with display name '$DisplayName'" -Level Info
-        $FIDO2Options = Get-PasskeyRegistrationOptions -UserId $UPN -ErrorAction Stop
-        $FIDO2 = New-Passkey -Options $FIDO2Options -ErrorAction Stop
+        $FIDO2Options = DSInternals.Passkeys\Get-PasskeyRegistrationOptions -UserId $UPN -ErrorAction Stop
+        $FIDO2 = DSInternals.Passkeys\New-Passkey -Options $FIDO2Options -ErrorAction Stop
         Write-Log "Successfully created passkey for $UPN" -Level Success
         return $FIDO2
     } catch {
@@ -863,7 +863,7 @@ function Register-FIDO2KeyInEntraID {
     )
     try {
         Write-Log "Registering FIDO2 key '$DisplayName' in Entra ID for $UPN" -Level Info
-        Register-EntraPasskey -UserId $UPN -Passkey $FIDO2 -DisplayName $DisplayName -ErrorAction Stop
+        DSInternals.Passkeys\Register-EntraPasskey -UserId $UPN -Passkey $FIDO2 -DisplayName $DisplayName -ErrorAction Stop
         Write-Log "Successfully registered FIDO2 key '$DisplayName' in Entra ID for $UPN" -Level Success
     } catch {
         Write-Log "Failed to register the FIDO2 key '$DisplayName' in Entra ID for $UPN`: $_" -Level Error
